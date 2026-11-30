@@ -2,27 +2,27 @@ test,scenario,label,samples,avg,median,p90,p95,p99,min,max,error_pct,throughput,
 Load test,load-test-10-users,POST Login,10,60,50,54,54,145,49,145,0.0,1.10497,0.49,0.29
 Load test,load-test-10-users,Get Citizens,100,9,6,7,7,11,4,347,0.0,11.15698,47.44,5.18
 Load test,load-test-10-users,TOTAL,110,13,6,11,50,145,4,347,0.0,12.07729,47.17,5.38
-Load test,load-test-100-users,POST Login,100,48,48,51,51,55,47,61,0.0,1.0096,0.44,0.26
-Load test,load-test-100-users,Get Citizens,1000,2,3,4,4,4,2,6,0.0,10.09826,42.94,4.68
-Load test,load-test-100-users,TOTAL,1100,7,3,4,48,50,2,61,0.0,11.10259,43.36,4.94
-Load test,load-test-150-users,POST Login,150,48,48,50,51,53,47,55,0.0,1.00639,0.44,0.26
-Load test,load-test-150-users,Get Citizens,1500,2,3,3,4,4,2,6,0.0,10.0657,42.8,4.67
-Load test,load-test-150-users,TOTAL,1650,6,3,4,48,50,2,55,0.0,11.06848,43.23,4.93
 Load test,load-test-20-users,POST Login,20,50,50,51,52,52,48,52,0.0,1.0502,0.46,0.27
 Load test,load-test-20-users,Get Citizens,200,3,4,5,5,6,2,6,0.0,10.51138,44.69,4.88
 Load test,load-test-20-users,TOTAL,220,8,4,6,49,51,2,52,0.0,11.53161,45.04,5.14
-Load test,load-test-200-users,POST Login,200,48,48,50,51,52,46,56,0.0,1.00478,0.44,0.26
-Load test,load-test-200-users,Get Citizens,2000,2,3,3,4,4,2,6,0.0,10.04924,42.73,4.66
-Load test,load-test-200-users,TOTAL,2200,6,3,4,48,50,2,56,0.0,11.05133,43.16,4.92
-Load test,load-test-300-users,POST Login,300,47,47,51,53,54,46,61,0.0,1.0032,0.44,0.26
-Load test,load-test-300-users,Get Citizens,3000,2,2,3,3,4,2,6,0.0,10.03277,42.66,4.65
-Load test,load-test-300-users,TOTAL,3300,6,3,4,47,50,2,61,0.0,11.03424,43.09,4.91
 Load test,load-test-40-users,POST Login,40,48,48,51,53,54,46,54,0.0,1.02441,0.45,0.27
 Load test,load-test-40-users,Get Citizens,400,3,3,4,4,5,2,5,0.0,10.24958,43.58,4.75
 Load test,load-test-40-users,TOTAL,440,7,3,5,48,51,2,54,0.0,11.25982,43.97,5.01
 Load test,load-test-60-users,POST Login,60,49,49,51,53,57,47,61,0.0,1.01612,0.45,0.26
 Load test,load-test-60-users,Get Citizens,600,2,3,4,4,4,2,5,0.0,10.16467,43.22,4.72
 Load test,load-test-60-users,TOTAL,660,7,3,4,49,51,2,61,0.0,11.17186,43.63,4.97
+Load test,load-test-100-users,POST Login,100,48,48,51,51,55,47,61,0.0,1.0096,0.44,0.26
+Load test,load-test-100-users,Get Citizens,1000,2,3,4,4,4,2,6,0.0,10.09826,42.94,4.68
+Load test,load-test-100-users,TOTAL,1100,7,3,4,48,50,2,61,0.0,11.10259,43.36,4.94
+Load test,load-test-150-users,POST Login,150,48,48,50,51,53,47,55,0.0,1.00639,0.44,0.26
+Load test,load-test-150-users,Get Citizens,1500,2,3,3,4,4,2,6,0.0,10.0657,42.8,4.67
+Load test,load-test-150-users,TOTAL,1650,6,3,4,48,50,2,55,0.0,11.06848,43.23,4.93
+Load test,load-test-200-users,POST Login,200,48,48,50,51,52,46,56,0.0,1.00478,0.44,0.26
+Load test,load-test-200-users,Get Citizens,2000,2,3,3,4,4,2,6,0.0,10.04924,42.73,4.66
+Load test,load-test-200-users,TOTAL,2200,6,3,4,48,50,2,56,0.0,11.05133,43.16,4.92
+Load test,load-test-300-users,POST Login,300,47,47,51,53,54,46,61,0.0,1.0032,0.44,0.26
+Load test,load-test-300-users,Get Citizens,3000,2,2,3,3,4,2,6,0.0,10.03277,42.66,4.65
+Load test,load-test-300-users,TOTAL,3300,6,3,4,47,50,2,61,0.0,11.03424,43.09,4.91
 Stress test,Stress Test - 10 Users - max pool 20,POST Login,10,54,54,56,56,62,47,62,0.0,1.10461,0.49,0.29
 Stress test,Stress Test - 10 Users - max pool 20,Get Citizens,229018,5,5,6,7,8,2,53,0.0,1909.24703,8118.03,885.64
 Stress test,Stress Test - 10 Users - max pool 20,TOTAL,229028,5,5,6,7,8,2,62,0.0,1908.56667,8114.82,885.3
