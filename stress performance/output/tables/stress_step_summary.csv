@@ -1,0 +1,9 @@
+source_file,step,start_s,end_s,requests,failed,virtual_users,duration_s,throughput_rps,error_rate_pct
+stress-test-10-users.jtl,Stress Test - 10 Users,0.0,119.995,229028,0,10,119.995,1908.6461935913997,0.0
+stress-test-20-users.jtl,Stress Test - 20 Users,0.0,119.997,279836,0,20,119.997,2332.024967290849,0.0
+stress-test-21-users.jtl,Stress Test - 21 Users,0.0,120.0,300921,11649,21,120.0,2507.675,3.871115674878124
+stress-test-22-users.jtl,Stress Test - 22 Users,0.0,120.0,316908,15873,22,120.0,2640.9,5.008709152182968
+stress-test-25-users.jtl,Stress Test - 25 Users,0.0,119.996,311028,34977,25,119.996,2591.9863995466517,11.245611327597516
+stress-test-30-users.jtl,Stress Test - 30 Users,0.0,119.998,325928,27359,30,119.998,2716.11193519892,8.394185218821335
+stress-test-40-users.jtl,Stress Test - 40 Users,0.0,120.0,314159,32639,40,120.0,2617.991666666667,10.389325150640282
+stress-test-50-users.jtl,Stress Test - 50 Users,0.0,6.085,12446,429,31,6.085,2045.3574363188168,3.446890567250522

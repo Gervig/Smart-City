@@ -96,6 +96,9 @@ public class HibernateConfig
         }
     }
 
+    /* TODO: to change maximum pool size add:
+    props.put("hibernate.connection.pool_size", "10"); // Replaces the default 20
+    */
     private static Properties setBaseProperties(Properties props)
     {
         props.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
