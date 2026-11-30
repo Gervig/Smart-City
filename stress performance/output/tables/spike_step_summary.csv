@@ -1,0 +1,3 @@
+source_file,step,start_s,end_s,requests,failed,virtual_users,duration_s,throughput_rps,error_rate_pct,median_ms,p90_ms,p95_ms,p99_ms,avg_ms,max_ms,p95_vs_baseline
+Smart City API Spike Test.jtl,Baseline traffic,0.0,119.993,118730,528,5,119.993,989.4743860058504,0.44470647688031667,4.0,6.0,15.0,17.0,4.945203402678346,194,1.0
+Smart City API Spike Test.jtl,Spike traffic,30.008,59.995,68459,3544,35,29.987,2282.9559475772835,5.176821163031888,15.0,17.0,18.0,20.0,15.051841248046276,198,1.2
