@@ -314,7 +314,7 @@ Code coverage doesn't match the real picture, code for controllers and routes ha
 
 ## API tests with Postman
 
-Import `postman/SmartCity.postman_API_collection.json` and the local environment from `postman/SmartCity.local.postman_environment.json`. Set the environment's base URL to `http://localhost:7070`, start the application, and use the collection's auth requests to register or log in before calling protected routes. The collection includes CRUD, authentication, nearby-place, and cleanup requests.
+Import `postman/SmartCity.postman_collection.json` and the local environment from `postman/SmartCity.local.postman_environment.json`. Set the environment's base URL to `http://localhost:7070`, start the application, and use the collection's auth requests to register or log in before calling protected routes. The collection includes CRUD, authentication, nearby-place, and cleanup requests.
 
 The `09 Jobs` folder uses an admin token, because only an admin can create jobs and see or set salaries. `00 Auth` gets it with "Login as admin", which uses the environment variable `adminPassword` (default `Admin123!`). It must match `ADMIN_PASSWORD` in your `config.properties`; change one of them if yours differs.
 
@@ -1015,7 +1015,7 @@ npm run e2e
 
 - [Exam assignment description](docs/Exam_Assignment_Description.md)
 - [Exam information](docs/Exam_Information.md)
-- [Postman collection](postman/SmartCity.postman_API_collection.json)
+- [Postman collection](postman/SmartCity.postman_collection.json)
 - [Playwright tests](frontend/e2e/)
 - [Overpass API documentation](https://wiki.openstreetmap.org/wiki/Overpass_API)
 
