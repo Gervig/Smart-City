@@ -974,7 +974,7 @@ java -jar target/app.jar
 In a second terminal:
 
 ```text
-npx newman run postman/SmartCity.postman_collection.json -e postman/SmartCity.local.postman_environment.json
+npx newman run postman/SmartCity.postman_API_collection.json -e postman/SmartCity.local.postman_environment.json
 ```
 
 The collection needs an empty database, so reset it first (see [`docker/README.md`](docker/README.md)) if you ran it before.
