@@ -1,37 +1,66 @@
 $kind: http-request
-name: "Get citizen relationships view (200)"
 url: "{{baseUrl}}/citizen-relationships-view"
 method: GET
-auth:
-  type: noauth
 scripts:
-  - type: beforeRequest
-    code: 'pm.request.headers.add({key: "Authorization", value: "Bearer {{token}}"});'
-    language: text/javascript
   - type: afterResponse
-    code: |-
-      pm.test("Status code is 200", function () {
-          pm.response.to.have.status(200);
-      });
-      pm.test("Response is JSON", function () {
-          pm.response.to.be.json;
-      });
-      pm.test("Response is an array", function () {
-          pm.expect(pm.response.json()).to.be.an("array");
-      });
-      pm.test("Response contains expected fields", function () {
-          const response = pm.response.json();
-          if (response.length > 0) {
-              pm.expect(response[0]).to.have.property("relationship_id");
-              pm.expect(response[0]).to.have.property("citizen_1_id");
-              pm.expect(response[0]).to.have.property("citizen_1_name");
-              pm.expect(response[0]).to.have.property("relationship_type");
-              pm.expect(response[0]).to.have.property("citizen_2_id");
-              pm.expect(response[0]).to.have.property("citizen_2_name");
-          }
-      });
-      pm.test("Response time is below 1500ms", function () {
-          pm.expect(pm.response.responseTime).to.be.below(1500);
-      });
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response is JSON\", function () {\r
+
+      \    pm.response.to.be.json;\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response is an array\", function () {\r
+
+      \    const response = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(response).to.be.an(\"array\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Citizen relationships contain expected fields\", function () {\r
+
+      \    const response = pm.response.json();\r
+
+      \r
+
+      \    if (response.length > 0) {\r
+
+      \        pm.expect(response[0]).to.have.property(\"relationship_id\");\r
+
+      \        pm.expect(response[0]).to.have.property(\"citizen_1_id\");\r
+
+      \        pm.expect(response[0]).to.have.property(\"citizen_1_name\");\r
+
+      \        pm.expect(response[0]).to.have.property(\"relationship_type\");\r
+
+      \        pm.expect(response[0]).to.have.property(\"citizen_2_id\");\r
+
+      \        pm.expect(response[0]).to.have.property(\"citizen_2_name\");\r
+
+      \    }\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response time is below 1500ms\", function () {\r
+
+      \    pm.expect(pm.response.responseTime).to.be.below(1500);\r
+
+      });\r\n"
     language: text/javascript
 order: 7000

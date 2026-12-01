@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{baseUrl}}/citizens/999999/total-salary"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response is numeric\", function () {\r
+
+      \    pm.expect(pm.response.json()).to.be.a(\"number\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Non-existing citizen has zero salary\", function () {\r
+
+      \    pm.expect(pm.response.json()).to.equal(0);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response time is below 1500ms\", function () {\r
+
+      \    pm.expect(pm.response.responseTime).to.be.below(1500);\r
+
+      });"
+    language: text/javascript
+order: 12000
