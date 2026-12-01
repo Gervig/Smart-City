@@ -6394,572 +6394,1005 @@
       ]
     },
     {
-      "name": "99 Cleanup",
+      "name": "12 Database views and functions",
       "item": [
         {
-          "name": "Delete location still used by housing (409)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/locations/{{locationId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "locations",
-                "{{locationId}}"
-              ]
-            }
-          },
-          "response": [],
+          "name": "01 Get citizen details (200)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status is 409\", function () {",
-                  "    pm.response.to.have.status(409);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});",
-                  "pm.test(\"Error body has an error message\", function () {",
-                  "    var json = pm.response.json();",
-                  "    pm.expect(json).to.have.property(\"error\");",
-                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
-                  "});"
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Response is an array\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});\r\n"
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "Delete job (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/jobs/{{jobId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "jobs",
-                "{{jobId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete education record (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/education-records/{{educationId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "education-records",
-                "{{educationId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete relationship (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/citizen-relationships/{{relationshipId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "citizen-relationships",
-                "{{relationshipId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete family still used by a citizen (409)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/families/{{familyId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "families",
-                "{{familyId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 409\", function () {",
-                  "    pm.response.to.have.status(409);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});",
-                  "pm.test(\"Error body has an error message\", function () {",
-                  "    var json = pm.response.json();",
-                  "    pm.expect(json).to.have.property(\"error\");",
-                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete citizen 1 (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/citizens/{{citizenId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "citizens",
-                "{{citizenId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete citizen 2 (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/citizens/{{citizen2Id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "citizens",
-                "{{citizen2Id}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete company (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/companies/{{companyId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "companies",
-                "{{companyId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete institution (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/institutions/{{institutionId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "institutions",
-                "{{institutionId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete housing (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/housings/{{housingId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "housings",
-                "{{housingId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete family (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/families/{{familyId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "families",
-                "{{familyId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete location (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/locations/{{locationId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "locations",
-                "{{locationId}}"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Deleted location is gone (404)",
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/locations/{{locationId}}",
+              "raw": "{{baseUrl}}/citizen-details",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "locations",
-                "{{locationId}}"
+                "citizen-details"
               ]
             }
           },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 404\", function () {",
-                  "    pm.response.to.have.status(404);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});",
-                  "pm.test(\"Error body has an error message\", function () {",
-                  "    var json = pm.response.json();",
-                  "    pm.expect(json).to.have.property(\"error\");",
-                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
-                  "});"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Delete unknown location (404)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/locations/999999999",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "locations",
-                "999999999"
-              ]
-            }
-          },
-          "response": [],
+          "name": "02 Get housing occupancy (200)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status is 404\", function () {",
-                  "    pm.response.to.have.status(404);",
-                  "});",
-                  "pm.test(\"Response time is below 1500 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(1500);",
-                  "});",
-                  "pm.test(\"Error body has an error message\", function () {",
-                  "    var json = pm.response.json();",
-                  "    pm.expect(json).to.have.property(\"error\");",
-                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
-                  "});"
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Response is an array\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Housing records contain expected fields\", function () {\r\n    const response = pm.response.json();\r\n\r\n    if (response.length > 0) {\r\n        pm.expect(response[0]).to.have.property(\"housing_id\");\r\n        pm.expect(response[0]).to.have.property(\"location_name\");\r\n        pm.expect(response[0]).to.have.property(\"capacity\");\r\n        pm.expect(response[0]).to.have.property(\"current_occupants\");\r\n        pm.expect(response[0]).to.have.property(\"available_spots\");\r\n    }\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});\r\n"
                 ]
               }
             }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/housing-occupancy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "housing-occupancy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 Get company financial summary (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Response is an array\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Company records contain expected fields\", function () {\r\n    const response = pm.response.json();\r\n\r\n    if (response.length > 0) {\r\n        pm.expect(response[0]).to.have.property(\"company_id\");\r\n        pm.expect(response[0]).to.have.property(\"company_name\");\r\n        pm.expect(response[0]).to.have.property(\"active_job_count\");\r\n        pm.expect(response[0]).to.have.property(\"total_active_salaries\");\r\n    }\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/company-financial-summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company-financial-summary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 Company financial summary - User forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403 Forbidden\", function () {\r\n    pm.response.to.have.status(403);\r\n});\r\n\r\npm.test(\"Request is rejected\", function () {\r\n    pm.expect(pm.response.code).to.equal(403);\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/company-financial-summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company-financial-summary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 Get active employment (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Response is an array\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Active employment contains expected fields\", function () {\r\n    const response = pm.response.json();\r\n\r\n    if (response.length > 0) {\r\n        pm.expect(response[0]).to.have.property(\"citizen_id\");\r\n        pm.expect(response[0]).to.have.property(\"citizen_name\");\r\n        pm.expect(response[0]).to.have.property(\"job_title\");\r\n        pm.expect(response[0]).to.have.property(\"salary\");\r\n        pm.expect(response[0]).to.have.property(\"company_name\");\r\n        pm.expect(response[0]).to.have.property(\"start_date\");\r\n    }\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/active-employment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "active-employment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 Get active employment - User (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Response is an array\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Salary is hidden from normal users\", function () {\r\n    const response = pm.response.json();\r\n\r\n    response.forEach(function (employment) {\r\n        pm.expect(employment.salary).to.eql(null);\r\n    });\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/active-employment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "active-employment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 Get citizen relationships view (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Response is an array\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Citizen relationships contain expected fields\", function () {\r\n    const response = pm.response.json();\r\n\r\n    if (response.length > 0) {\r\n        pm.expect(response[0]).to.have.property(\"relationship_id\");\r\n        pm.expect(response[0]).to.have.property(\"citizen_1_id\");\r\n        pm.expect(response[0]).to.have.property(\"citizen_1_name\");\r\n        pm.expect(response[0]).to.have.property(\"relationship_type\");\r\n        pm.expect(response[0]).to.have.property(\"citizen_2_id\");\r\n        pm.expect(response[0]).to.have.property(\"citizen_2_name\");\r\n    }\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/citizen-relationships-view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "citizen-relationships-view"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 Get total citizen salary (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is JSON\", function () {\r\n    pm.response.to.be.json;\r\n});\r\n\r\npm.test(\"Salary response is numeric\", function () {\r\n    pm.expect(pm.response.json()).to.be.a(\"number\");\r\n});\r\n\r\npm.test(\"Salary is not negative\", function () {\r\n    pm.expect(pm.response.json()).to.be.at.least(0);\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/citizens/1/total-salary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "citizens",
+                "1",
+                "total-salary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 Total citizen salary - User forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {\r\n    pm.response.to.have.status(403);\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/citizens/1/total-salary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "citizens",
+                "1",
+                "total-salary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 Citizen details without token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/citizen-details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "citizen-details"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 Citizen details with invalid token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/citizen-details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "citizen-details"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 Total salary - Non-existing citizen ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is numeric\", function () {\r\n    pm.expect(pm.response.json()).to.be.a(\"number\");\r\n});\r\n\r\npm.test(\"Non-existing citizen has zero salary\", function () {\r\n    pm.expect(pm.response.json()).to.equal(0);\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/citizens/999999/total-salary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "citizens",
+                "999999",
+                "total-salary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 Total salary - Invalid ID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Response contains an error message\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"Response time is below 1500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(1500);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/citizens/0/total-salary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "citizens",
+                "0",
+                "total-salary"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+  "name": "99 Cleanup",
+  "item": [
+    {
+      "name": "Delete location still used by housing (409)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/locations/{{locationId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "locations",
+            "{{locationId}}"
           ]
         }
-      ],
-      "description": "Deletes in reverse dependency order. The two 409 requests show that rows still referenced by other rows cannot be deleted."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});",
+              "pm.test(\"Error body has an error message\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"error\");",
+              "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete job (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/jobs/{{jobId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "jobs",
+            "{{jobId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete education record (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/education-records/{{educationId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "education-records",
+            "{{educationId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete relationship (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/citizen-relationships/{{relationshipId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "citizen-relationships",
+            "{{relationshipId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete family still used by a citizen (409)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/families/{{familyId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "families",
+            "{{familyId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});",
+              "pm.test(\"Error body has an error message\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"error\");",
+              "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete citizen 1 (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/citizens/{{citizenId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "citizens",
+            "{{citizenId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete citizen 2 (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/citizens/{{citizen2Id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "citizens",
+            "{{citizen2Id}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete company (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/companies/{{companyId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "companies",
+            "{{companyId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete institution (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/institutions/{{institutionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "institutions",
+            "{{institutionId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete housing (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/housings/{{housingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "housings",
+            "{{housingId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete family (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/families/{{familyId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "families",
+            "{{familyId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete location (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/locations/{{locationId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "locations",
+            "{{locationId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deleted location is gone (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/locations/{{locationId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "locations",
+            "{{locationId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});",
+              "pm.test(\"Error body has an error message\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"error\");",
+              "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete unknown location (404)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/locations/999999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "locations",
+            "999999999"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test(\"Response time is below 1500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});",
+              "pm.test(\"Error body has an error message\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"error\");",
+              "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
     }
   ],
-  "variable": [
-    {
-      "key": "token",
-      "value": ""
-    },
-    {
-      "key": "adminToken",
-      "value": ""
-    },
-    {
-      "key": "username",
-      "value": ""
-    },
-    {
-      "key": "locationId",
-      "value": ""
-    },
-    {
-      "key": "familyId",
-      "value": ""
-    },
-    {
-      "key": "housingId",
-      "value": ""
-    },
-    {
-      "key": "citizenId",
-      "value": ""
-    },
-    {
-      "key": "citizen2Id",
-      "value": ""
-    },
-    {
-      "key": "relationshipId",
-      "value": ""
-    },
-    {
-      "key": "institutionId",
-      "value": ""
-    },
-    {
-      "key": "companyId",
-      "value": ""
-    },
-    {
-      "key": "educationId",
-      "value": ""
-    },
-    {
-      "key": "jobId",
-      "value": ""
-    },
-    {
-      "key": "pgFamily1",
-      "value": ""
-    },
-    {
-      "key": "pgFamily2",
-      "value": ""
-    },
-    {
-      "key": "pgFamily3",
-      "value": ""
-    }
-  ]
+  "description": "Deletes in reverse dependency order. The two 409 requests show that rows still referenced by other rows cannot be deleted."
+}
+],
+"variable": [
+{
+"key": "token",
+"value": ""
+},
+{
+"key": "adminToken",
+"value": ""
+},
+{
+"key": "username",
+"value": ""
+},
+{
+"key": "locationId",
+"value": ""
+},
+{
+"key": "familyId",
+"value": ""
+},
+{
+"key": "housingId",
+"value": ""
+},
+{
+"key": "citizenId",
+"value": ""
+},
+{
+"key": "citizen2Id",
+"value": ""
+},
+{
+"key": "relationshipId",
+"value": ""
+},
+{
+"key": "institutionId",
+"value": ""
+},
+{
+"key": "companyId",
+"value": ""
+},
+{
+"key": "educationId",
+"value": ""
+},
+{
+"key": "jobId",
+"value": ""
+},
+{
+"key": "pgFamily1",
+"value": ""
+},
+{
+"key": "pgFamily2",
+"value": ""
+},
+{
+"key": "pgFamily3",
+"value": ""
+}
+]
 }
