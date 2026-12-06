@@ -1,0 +1,15 @@
+# Keep the build context small and keep secrets and local data out of the image.
+.git
+.idea
+target
+frontend
+docs
+postman
+migrator
+NoSQL/*/dump
+docker/data
+docker/pgadmin-data
+docker/mongo-data
+docker/neo4j-data
+**/.env
+src/main/resources/config.properties
