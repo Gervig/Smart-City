@@ -61,7 +61,7 @@ public class Routes {
         }
 
         HttpOverpassClient overpassClient =
-                new HttpOverpassClient(overpassUrl, Duration.ofSeconds(10));
+                new HttpOverpassClient(overpassUrl, HttpOverpassClient.DEFAULT_TIMEOUT);
 
         NearbyPlacesService nearbyPlacesService =
                 new NearbyPlacesService(locationDAO, overpassClient, Clock.systemUTC());
