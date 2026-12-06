@@ -51,3 +51,5 @@ docs/cloud delpoyment/mongodb.txt
 docs/cloud delpoyment/Neo4j-b276cbc0-Created-2026-12-06.txt
 docs/cloud delpoyment/neo4j.txt
 SQL/users/08_users_neon.sql
+deploy/mvn package.txt
+deploy/neon.env.txt
