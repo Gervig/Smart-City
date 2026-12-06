@@ -46,3 +46,4 @@ docs/static testing tools/sonarqube.txt
 # Database backups
 /backups/
 newman-output.txt
+deploy/atlas-credentials.env
