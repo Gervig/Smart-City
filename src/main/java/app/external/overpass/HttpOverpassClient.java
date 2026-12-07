@@ -21,7 +21,7 @@ import java.util.Set;
 
 public class HttpOverpassClient implements OverpassClient, OverpassImportClient {
     public static final String DEFAULT_ENDPOINT_URL = "https://overpass-api.de/api/interpreter";
-    public static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(10);
+    public static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(120); // if overpass timeouts, try raising this value
     private static final int MAX_RADIUS_METERS = 5000;
 
     private final String endpointUrl;
