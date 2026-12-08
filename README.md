@@ -225,9 +225,40 @@ The seed endpoints require an admin JWT. First import named locations from OSM, 
 POST /api/admin/seed/locations
 POST /api/admin/seed/fake?citizens=100&seed=42
 POST /api/admin/seed/enrich
+POST /api/admin/ai/housing-capacity
 ```
 
 The locations endpoint defaults to a central Copenhagen bounding box, `amenity=hospital`, and a result limit of 20 (maximum 200). Fake data accepts 1–1000 citizens and requires at least one imported location. Overpass is a shared public service; keep requests modest and use the endpoint only when needed.
+
+### Local housing-capacity AI
+
+Start Ollama Desktop and make sure it serves the model at `http://localhost:11434`. From the
+`llm-exam-project` repository, run:
+
+```text
+docker compose up
+```
+
+Use `qwen3:4b` in Ollama and leave the AI API on port `8090`. The Smart City service is configured
+with environment variables:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `AI_ENABLED` | `false` | Enables `POST /api/admin/ai/housing-capacity` |
+| `LLM_API_URL` | `http://localhost:8090` | Base URL of the external AI API |
+| `LLM_BATCH_SIZE` | `5` | Buildings per external request, from 1 to 50 |
+| `LLM_TIMEOUT_SECONDS` | `900` | Timeout for each batch request |
+| `LLM_USE_RAG` | `true` | Sends `useRag` with each batch |
+
+Use this order:
+
+1. Import apartment buildings with `POST /api/admin/seed/locations?amenity=apartments&limit=50`.
+2. Run AI capacity enrichment with `POST /api/admin/ai/housing-capacity`.
+3. Seed fake data with `POST /api/admin/seed/fake`.
+4. Run the migrator again so MongoDB and Neo4j receive the updated `housing.capacity` values.
+
+The endpoint returns confidence and reasoning for exam/demo purposes, but it does not store those
+fields. The deployed version runs with `AI_ENABLED=false`.
 
 ## Running the tests
 
@@ -543,6 +574,7 @@ These endpoints read PostgreSQL views and a stored function. The views return al
 | POST | `/api/admin/seed/locations?south=...&west=...&north=...&east=...&amenity=hospital&limit=20` | `ADMIN` | Import named OSM locations; coordinates and query options are optional |
 | POST | `/api/admin/seed/fake?citizens=100&seed=42` | `ADMIN` | Generate deterministic related fake records |
 | POST | `/api/admin/seed/enrich` | `ADMIN` | Fill missing fields from OSM tags |
+| POST | `/api/admin/ai/housing-capacity` | `ADMIN` | Enrich apartment capacity through the external AI API |
 
 The route overview is available at `/api/routes` while the application runs. Exact request fields and error messages follow the DTOs and validators in `src/main/java/app/dtos/` and `src/main/java/app/validators/`.
 

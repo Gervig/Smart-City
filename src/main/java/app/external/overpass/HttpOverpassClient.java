@@ -33,7 +33,7 @@ public class HttpOverpassClient implements OverpassClient, OverpassImportClient 
     private long lastRequestNanos;
 
     private static final Set<String> ALLOWED_AMENITIES = Set.of(
-            "hospital", "school", "college", "pharmacy", "restaurant", "cafe", "library", "bank");
+            "hospital", "school", "college", "pharmacy", "restaurant", "cafe", "library", "bank", "apartments");
 
     public HttpOverpassClient(String endpointUrl, Duration timeout) {
         this(endpointUrl, timeout, Thread::sleep);
@@ -104,10 +104,18 @@ public class HttpOverpassClient implements OverpassClient, OverpassImportClient 
         if (limit < 1 || limit > 200) {
             throw new IllegalArgumentException("limit must be between 1 and 200");
         }
-        String query = "[out:json][timeout:60];nwr[amenity=" + amenity + "](" + south + "," + west + ","
-                + north + "," + east + ");out center tags " + limit + ";";
+        String query;
+        if ("apartments".equals(amenity))
+        {
+            query = "[out:json][timeout:60];nwr[building=apartments][\"building:levels\"]("
+                    + south + "," + west + "," + north + "," + east + ");out center tags " + limit + ";";
+        } else
+        {
+            query = "[out:json][timeout:60];nwr[amenity=" + amenity + "](" + south + "," + west + ","
+                    + north + "," + east + ");out center tags " + limit + ";";
+        }
         return parseOsmElements(sendImportQuery(query)).stream()
-                .filter(element -> element.name() != null)
+                .filter(element -> "apartments".equals(amenity) || element.name() != null)
                 .toList();
     }
 

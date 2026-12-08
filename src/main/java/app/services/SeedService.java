@@ -77,10 +77,12 @@ public class SeedService
         }
 
         List<Location> locations = new ArrayList<>();
+        List<Housing> housings = new ArrayList<>();
+        boolean apartments = "apartments".equals(amenity);
         int skipped = 0;
         for (OsmElement element : elements)
         {
-            if (element.name() == null || element.name().isBlank())
+            if (!apartments && (element.name() == null || element.name().isBlank()))
             {
                 skipped++;
                 continue;
@@ -91,16 +93,34 @@ public class SeedService
                 continue;
             }
             Location location = new Location();
-            location.setName(element.name());
+            location.setName(apartments ? apartmentName(element) : element.name());
             location.setLatitude(element.latitude());
             location.setLongitude(element.longitude());
             location.setOsmId(element.osmId());
             location.setOsmType(element.osmType());
             location.setStreetAddress(streetAddress(element.tags()));
             locations.add(location);
+
+            if (apartments)
+            {
+                Housing housing = new Housing();
+                housing.setHousingType("apartment");
+                housing.setLocation(location);
+                housing.setNumberOfLevels(integer(element.tags().get("building:levels")));
+                housing.setNumberOfFlats(integer(element.tags().get("building:flats")));
+                housing.setHeight(decimal(element.tags().get("height")));
+                housing.setCapacity(1);
+                housings.add(housing);
+            }
         }
-        locationDAO.persistAll(locations);
-        return new SeedReport(Map.of("imported", locations.size(), "skipped", skipped), true,
+        if (apartments)
+        {
+            locationDAO.persistTogether(locations, housings);
+        } else
+        {
+            locationDAO.persistAll(locations);
+        }
+        return new SeedReport(Map.of("imported", locations.size(), "createdHousings", housings.size(), "skipped", skipped), true,
                 "OSM location import completed");
     }
 
@@ -126,20 +146,40 @@ public class SeedService
         }
         familyDAO.persistAll(families);
 
-        int housingCount = Math.max(1, (citizens + 2) / 3);
-        List<Housing> housings = new ArrayList<>(housingCount);
-        HousingGenerator housingGenerator = new HousingGenerator(random);
-        for (int i = 0; i < housingCount; i++)
+        List<Housing> existingHousings = housingDAO.findAll();
+        List<Housing> housings;
+        if (existingHousings.isEmpty())
         {
-            Housing housing = housingGenerator.generate();
-            housing.setLocation(pick(locations));
-            housings.add(housing);
+            int housingCount = Math.max(1, (citizens + 2) / 3);
+            housings = new ArrayList<>(housingCount);
+            HousingGenerator housingGenerator = new HousingGenerator(random);
+            for (int i = 0; i < housingCount; i++)
+            {
+                Housing housing = housingGenerator.generate();
+                housing.setLocation(pick(locations));
+                housings.add(housing);
+            }
+            housingDAO.persistAll(housings);
+        } else
+        {
+            housings = new ArrayList<>(existingHousings);
         }
-        housingDAO.persistAll(housings);
 
         List<Citizen> generatedCitizens = new ArrayList<>(citizens);
         CitizenGenerator citizenGenerator = new CitizenGenerator(random);
         Map<Housing, Integer> occupancy = new HashMap<>();
+        Map<Long, Integer> existingResidents = housingDAO.countAliveResidents(
+                housings.stream().map(Housing::getId).filter(java.util.Objects::nonNull).toList());
+        if (existingResidents != null)
+        {
+            for (Housing housing : housings)
+            {
+                if (housing.getId() != null)
+                {
+                    occupancy.put(housing, existingResidents.getOrDefault(housing.getId(), 0));
+                }
+            }
+        }
         for (int i = 0; i < citizens; i++)
         {
             Citizen citizen = citizenGenerator.generate();
@@ -157,13 +197,23 @@ public class SeedService
         }
         citizenDAO.persistAll(generatedCitizens);
 
+        Set<Long> housingLocationIds = housings.stream()
+                .map(Housing::getLocation)
+                .filter(java.util.Objects::nonNull)
+                .map(Location::getId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        List<Location> organizationLocations = locations.stream()
+                .filter(location -> location.getId() == null || !housingLocationIds.contains(location.getId()))
+                .toList();
+
         int organizationCount = Math.max(1, (citizens + 9) / 10);
         List<Institution> institutions = new ArrayList<>(organizationCount);
         InstitutionGenerator institutionGenerator = new InstitutionGenerator(random);
         for (int i = 0; i < organizationCount; i++)
         {
             Institution institution = institutionGenerator.generate();
-            institution.setLocation(pick(locations));
+            institution.setLocation(organizationLocations.isEmpty() ? null : pick(organizationLocations));
             institutions.add(institution);
         }
         institutionDAO.persistAll(institutions);
@@ -173,7 +223,7 @@ public class SeedService
         for (int i = 0; i < organizationCount; i++)
         {
             Company company = companyGenerator.generate();
-            company.setLocation(pick(locations));
+            company.setLocation(organizationLocations.isEmpty() ? null : pick(organizationLocations));
             companies.add(company);
         }
         companyDAO.persistAll(companies);
@@ -273,6 +323,25 @@ public class SeedService
         }
         byType.computeIfAbsent(location.getOsmType(), key -> new ArrayList<>())
                 .add(new EnrichmentTarget(location, entity, type));
+    }
+
+    private String apartmentName(OsmElement element)
+    {
+        if (element.name() != null && !element.name().isBlank())
+        {
+                return truncate(element.name().trim(), 150);
+        }
+        String address = streetAddress(element.tags());
+        String name = address == null || address.isBlank()
+                    ? "Apartments " + element.osmType() + "/" + element.osmId()
+                    : "Apartments, " + address.trim();
+        return truncate(name, 150);
+    }
+
+    private String truncate(String value, int maximumLength)
+    {
+        String trimmed = value.trim();
+        return trimmed.length() <= maximumLength ? trimmed : trimmed.substring(0, maximumLength);
     }
 
     private String streetAddress(Map<String, String> tags)

@@ -1,130 +1,165 @@
 package app.external.llm;
 
-import app.entities.Housing;
-import app.entities.Location;
-import com.github.tomakehurst.wiremock.WireMockServer;
-import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.containing;
-import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Real HTTP against a local WireMock standing in for the local LLM API,
- * so no model has to run during the test.
- */
 class HttpHousingCapacityClientTest {
-    private static final String PATH = "/choose-your-fate/ai/ask";
-    private static WireMockServer server;
+    private HttpServer server;
     private HttpHousingCapacityClient client;
-
-    @BeforeAll
-    static void startServer() {
-        server = new WireMockServer(WireMockConfiguration.options().dynamicPort());
-        server.start();
-    }
-
-    @AfterAll
-    static void stopServer() {
-        server.stop();
-    }
+    private final ObjectMapper mapper = new ObjectMapper();
 
     @BeforeEach
-    void setUp() {
-        server.resetAll();
-        client = new HttpHousingCapacityClient(server.baseUrl() + PATH, Duration.ofSeconds(2));
+    void setUp() throws IOException {
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.start();
+        client = new HttpHousingCapacityClient(
+                "http://127.0.0.1:" + server.getAddress().getPort(), Duration.ofSeconds(2));
     }
 
-    private static Housing housing() {
-        Location location = new Location();
-        location.setName("Test Street 1");
-        location.setLatitude(55.68);
-        location.setLongitude(12.57);
-        location.setOsmType("way");
-        location.setOsmId(42L);
-        Housing housing = new Housing();
-        housing.setLocation(location);
-        housing.setHousingType("apartment");
-        housing.setNumberOfLevels(4);
-        return housing;
+    @AfterEach
+    void tearDown() {
+        server.stop(0);
     }
 
-    private static void stubAnswer(String modelText) {
-        String escaped = modelText.replace("\\", "\\\\").replace("\"", "\\\"");
-        server.stubFor(post(urlEqualTo(PATH)).willReturn(aResponse().withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("{\"response\":\"" + escaped + "\"}")));
+    private void handler(int status, String body) {
+        server.createContext("/ai/ask", exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(status, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
     }
 
-    @Test
-    @DisplayName("sends HOUSING_CAPACITY with the housing data as context and parses the JSON answer")
-    void sendsRequestAndParsesAnswer() {
-        stubAnswer("{\"capacity\": 8, \"confidence\": \"low\", \"reasoning\": \"4 levels, flats unknown\"}");
-
-        HousingCapacityClient.Estimate estimate = client.estimate(housing());
-
-        assertEquals(8, estimate.capacity());
-        assertEquals("low", estimate.confidence());
-        server.verify(postRequestedFor(urlEqualTo(PATH))
-                .withRequestBody(equalToJson("{\"requestType\":\"HOUSING_CAPACITY\"}", true, true))
-                .withRequestBody(containing("numberOfLevels: 4"))
-                .withRequestBody(containing("numberOfFlats: unknown")));
+    private HousingCapacityClient.HousingInput input(String id) {
+        return new HousingCapacityClient.HousingInput(id, 5, 30, 15.0, 630.0);
     }
 
     @Test
-    @DisplayName("finds the JSON object even when the model adds text around it")
-    void toleratesTextAroundJson() {
-        stubAnswer("Here is my estimate: {\"capacity\": 3, \"confidence\": \"medium\", \"reasoning\": \"house\"} Done.");
+    @DisplayName("sends the real batch request and parses happy-path results")
+    void happyPath() throws IOException {
+        server.createContext("/ai/ask", exchange -> {
+            JsonNode request = mapper.readTree(exchange.getRequestBody());
+            assertEquals("HOUSING_CAPACITY", request.path("requestType").asText());
+            assertTrue(request.path("useRag").asBoolean());
+            assertEquals("way/123", request.path("buildings").get(0).path("id").asText());
+            String response = "{\"results\":[{\"id\":\"way/123\",\"tier\":\"B\",\"situation\":\"ok\","
+                    + "\"capacity\":63,\"modelCapacity\":63,\"confidence\":\"medium\",\"reasoning\":\"estimated\","
+                    + "\"cappedByCeiling\":false,\"ceiling\":126,\"baselineCapacity\":63,"
+                    + "\"baselineBasis\":\"flats\",\"ragUsed\":true,\"error\":null}]}";
+            exchange.sendResponseHeaders(200, response.getBytes(StandardCharsets.UTF_8).length);
+            exchange.getResponseBody().write(response.getBytes(StandardCharsets.UTF_8));
+            exchange.close();
+        });
 
-        assertEquals(3, client.estimate(housing()).capacity());
+        List<HousingCapacityClient.Estimate> estimates = client.estimate(List.of(input("way/123")));
+
+        assertEquals(1, estimates.size());
+        HousingCapacityClient.Estimate estimate = estimates.get(0);
+        assertEquals("way/123", estimate.id());
+        assertEquals(63, estimate.capacity());
+        assertEquals(63, estimate.baselineCapacity());
+        assertEquals("medium", estimate.confidence());
+        assertEquals("estimated", estimate.reasoning());
+        assertNull(estimate.error());
     }
 
     @Test
-    @DisplayName("rejects an answer whose capacity is missing or below 1")
-    void rejectsInvalidCapacity() {
-        stubAnswer("{\"capacity\": 0, \"confidence\": \"low\", \"reasoning\": \"?\"}");
+    @DisplayName("omits unknown fields and out-of-range values")
+    void unknownAndOutOfRangeFieldsOmitted() throws IOException {
+        server.createContext("/ai/ask", exchange -> {
+            JsonNode building = mapper.readTree(exchange.getRequestBody()).path("buildings").get(0);
+            assertFalse(building.has("numberOfLevels"));
+            assertFalse(building.has("numberOfFlats"));
+            assertFalse(building.has("heightMeters"));
+            assertFalse(building.has("footprintM2"));
+            String response = "{\"results\":[]}";
+            exchange.sendResponseHeaders(200, response.getBytes(StandardCharsets.UTF_8).length);
+            exchange.getResponseBody().write(response.getBytes(StandardCharsets.UTF_8));
+            exchange.close();
+        });
 
-        assertThrows(LlmException.class, () -> client.estimate(housing()));
+        HousingCapacityClient.HousingInput unknown = new HousingCapacityClient.HousingInput(
+                "node/1", null, null, null, null);
+        assertTrue(client.estimate(List.of(unknown)).isEmpty());
+
+        server.removeContext("/ai/ask");
+        server.createContext("/ai/ask", exchange -> {
+            JsonNode building = mapper.readTree(exchange.getRequestBody()).path("buildings").get(0);
+            assertFalse(building.has("numberOfLevels"));
+            assertFalse(building.has("numberOfFlats"));
+            assertFalse(building.has("heightMeters"));
+            assertFalse(building.has("footprintM2"));
+            String response = "{\"results\":[]}";
+            exchange.sendResponseHeaders(200, response.getBytes(StandardCharsets.UTF_8).length);
+            exchange.getResponseBody().write(response.getBytes(StandardCharsets.UTF_8));
+            exchange.close();
+        });
+        HousingCapacityClient.HousingInput outOfRange = new HousingCapacityClient.HousingInput(
+                "node/2", 61, 501, 201.0, 20001.0);
+        assertTrue(client.estimate(List.of(outOfRange)).isEmpty());
     }
 
     @Test
-    @DisplayName("rejects an answer with no JSON object")
-    void rejectsPlainText() {
-        stubAnswer("I think about four people.");
+    @DisplayName("returns per-building errors with null capacity")
+    void perBuildingError() {
+        handler(200, "{\"results\":[{\"id\":\"way/123\",\"capacity\":null,"
+                + "\"confidence\":\"low\",\"reasoning\":\"\",\"baselineCapacity\":63,"
+                + "\"error\":\"model failed\"}]}");
 
-        assertThrows(LlmException.class, () -> client.estimate(housing()));
+        List<HousingCapacityClient.Estimate> estimates = client.estimate(List.of(input("way/123")));
+
+        assertEquals(1, estimates.size());
+        assertNull(estimates.get(0).capacity());
+        assertEquals("model failed", estimates.get(0).error());
     }
 
     @Test
-    @DisplayName("turns HTTP 503 (AI unavailable) into an LlmException with the status code")
-    void handlesUnavailable() {
-        server.stubFor(post(urlEqualTo(PATH)).willReturn(aResponse().withStatus(503)));
+    @DisplayName("turns HTTP 500 into LlmException")
+    void http500() {
+        handler(500, "failure");
 
-        LlmException exception = assertThrows(LlmException.class, () -> client.estimate(housing()));
+        LlmException exception = assertThrows(LlmException.class,
+                () -> client.estimate(List.of(input("way/123"))));
 
-        assertEquals(503, exception.getStatusCode());
+        assertEquals(500, exception.getStatusCode());
     }
 
     @Test
-    @DisplayName("context builder writes unknown for missing OSM values")
-    void contextShowsMissingValues() {
-        String context = HousingCapacityContextBuilder.build(housing());
+    @DisplayName("turns HTTP timeout into LlmException")
+    void timeout() throws IOException {
+        HttpHousingCapacityClient shortClient = new HttpHousingCapacityClient(
+                "http://127.0.0.1:" + server.getAddress().getPort(), Duration.ofMillis(50));
+        server.createContext("/ai/ask", exchange -> {
+            try {
+                Thread.sleep(250);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+            }
+            exchange.close();
+        });
 
-        assertTrue(context.contains("numberOfFlats: unknown"));
-        assertTrue(context.contains("heightMeters: unknown"));
-        assertTrue(context.contains("location.osmId: 42"));
+        LlmException exception = assertThrows(LlmException.class,
+                () -> shortClient.estimate(List.of(input("way/123"))));
+
+        assertTrue(exception.isTimeout());
     }
 }
