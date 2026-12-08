@@ -9,7 +9,7 @@ public record LlmSettings(boolean enabled, String apiUrl, int batchSize,
     public static LlmSettings fromConfig()
     {
         return new LlmSettings(
-                envBoolean("AI_ENABLED", true),
+                envBoolean("AI_ENABLED", false),
                 value("LLM_API_URL", "http://localhost:8090"),
                 envInt("LLM_BATCH_SIZE", 5, 1, 50),
                 envInt("LLM_TIMEOUT_SECONDS", 900, 1, 3600),
