@@ -71,6 +71,8 @@ class SeedServiceTest
     private ArgumentCaptor<List<Location>> locationsCaptor;
     @Captor
     private ArgumentCaptor<List<Citizen>> citizensCaptor;
+    @Captor
+    private ArgumentCaptor<List<Housing>> housingsCaptor;
 
     private SeedService service;
 
@@ -155,6 +157,38 @@ class SeedServiceTest
         assertEquals("Main Street", locations.get(2).getStreetAddress());
         assertNull(locations.get(3).getStreetAddress());
         assertEquals("9", locations.get(4).getStreetAddress());
+    }
+
+    @Test
+    @DisplayName("imports unnamed apartments with fallback names and housing tag values")
+    void seedApartmentsCreatesHousings()
+    {
+        when(locationDAO.findAll()).thenReturn(List.of());
+        when(overpassClient.findInArea(55.66, 12.55, 55.70, 12.62, "apartments", 20)).thenReturn(List.of(
+                element(10L, "way", null, Map.of(
+                        "addr:street", "Main Street",
+                        "addr:housenumber", "12",
+                        "building:levels", "5",
+                        "building:flats", "30",
+                        "height", "15.5")),
+                element(11L, "node", " ", Map.of())));
+
+        SeedReport report = service.seedLocationsFromOsm(
+                55.66, 12.55, 55.70, 12.62, "apartments", 20);
+
+        assertEquals(2, report.counts().get("imported"));
+        assertEquals(2, report.counts().get("createdHousings"));
+        assertEquals(0, report.counts().get("skipped"));
+        verify(locationDAO).persistTogether(locationsCaptor.capture(), housingsCaptor.capture());
+        assertEquals("Apartments, Main Street 12", locationsCaptor.getValue().get(0).getName());
+        assertEquals("Apartments node/11", locationsCaptor.getValue().get(1).getName());
+        Housing firstHousing = housingsCaptor.getValue().get(0);
+        assertEquals("apartment", firstHousing.getHousingType());
+        assertEquals(5, firstHousing.getNumberOfLevels());
+        assertEquals(30, firstHousing.getNumberOfFlats());
+        assertEquals(15.5, firstHousing.getHeight());
+        assertEquals(1, firstHousing.getCapacity());
+        assertEquals(locationsCaptor.getValue().get(0), firstHousing.getLocation());
     }
 
     @Test

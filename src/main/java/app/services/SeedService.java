@@ -77,10 +77,12 @@ public class SeedService
         }
 
         List<Location> locations = new ArrayList<>();
+        List<Housing> housings = new ArrayList<>();
+        boolean apartments = "apartments".equals(amenity);
         int skipped = 0;
         for (OsmElement element : elements)
         {
-            if (element.name() == null || element.name().isBlank())
+            if (!apartments && (element.name() == null || element.name().isBlank()))
             {
                 skipped++;
                 continue;
@@ -91,16 +93,34 @@ public class SeedService
                 continue;
             }
             Location location = new Location();
-            location.setName(element.name());
+            location.setName(apartments ? apartmentName(element) : element.name());
             location.setLatitude(element.latitude());
             location.setLongitude(element.longitude());
             location.setOsmId(element.osmId());
             location.setOsmType(element.osmType());
             location.setStreetAddress(streetAddress(element.tags()));
             locations.add(location);
+
+            if (apartments)
+            {
+                Housing housing = new Housing();
+                housing.setHousingType("apartment");
+                housing.setLocation(location);
+                housing.setNumberOfLevels(integer(element.tags().get("building:levels")));
+                housing.setNumberOfFlats(integer(element.tags().get("building:flats")));
+                housing.setHeight(decimal(element.tags().get("height")));
+                housing.setCapacity(1);
+                housings.add(housing);
+            }
         }
-        locationDAO.persistAll(locations);
-        return new SeedReport(Map.of("imported", locations.size(), "skipped", skipped), true,
+        if (apartments)
+        {
+            locationDAO.persistTogether(locations, housings);
+        } else
+        {
+            locationDAO.persistAll(locations);
+        }
+        return new SeedReport(Map.of("imported", locations.size(), "createdHousings", housings.size(), "skipped", skipped), true,
                 "OSM location import completed");
     }
 
@@ -273,6 +293,25 @@ public class SeedService
         }
         byType.computeIfAbsent(location.getOsmType(), key -> new ArrayList<>())
                 .add(new EnrichmentTarget(location, entity, type));
+    }
+
+    private String apartmentName(OsmElement element)
+    {
+        if (element.name() != null && !element.name().isBlank())
+        {
+                return truncate(element.name().trim(), 150);
+        }
+        String address = streetAddress(element.tags());
+        String name = address == null || address.isBlank()
+                    ? "Apartments " + element.osmType() + "/" + element.osmId()
+                    : "Apartments, " + address.trim();
+        return truncate(name, 150);
+    }
+
+    private String truncate(String value, int maximumLength)
+    {
+        String trimmed = value.trim();
+        return trimmed.length() <= maximumLength ? trimmed : trimmed.substring(0, maximumLength);
     }
 
     private String streetAddress(Map<String, String> tags)

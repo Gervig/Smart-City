@@ -125,6 +125,26 @@ class HttpOverpassImportClientTest
     }
 
     @Test
+    @DisplayName("uses apartment building query and keeps unnamed elements")
+    void findInAreaApartmentsRequest()
+    {
+        server.stubFor(post(urlEqualTo("/api/interpreter"))
+                .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody(
+                        "{\"elements\":[{\"type\":\"way\",\"id\":123,\"center\":{\"lat\":55.68,\"lon\":12.57},"
+                                + "\"tags\":{\"building\":\"apartments\",\"building:levels\":\"5\"}}]}")));
+
+        List<OsmElement> elements = client.findInArea(
+                55.66, 12.55, 55.70, 12.62, "apartments", 20);
+
+        assertEquals(1, elements.size());
+        assertNull(elements.get(0).name());
+        String encodedForm = server.getAllServeEvents().get(0).getRequest().getBodyAsString();
+        String query = URLDecoder.decode(encodedForm.substring("data=".length()), StandardCharsets.UTF_8);
+        assertTrue(query.contains("nwr[building=apartments][\"building:levels\"](55.66,12.55,55.7,12.62)"));
+        assertTrue(query.contains("out center tags 20"));
+    }
+
+    @Test
     @DisplayName("rejects an unknown amenity before making a request")
     void findInAreaUnknownAmenity()
     {
