@@ -73,6 +73,10 @@ class SeedServiceTest
     private ArgumentCaptor<List<Citizen>> citizensCaptor;
     @Captor
     private ArgumentCaptor<List<Housing>> housingsCaptor;
+    @Captor
+    private ArgumentCaptor<List<Institution>> institutionsCaptor;
+    @Captor
+    private ArgumentCaptor<List<Company>> companiesCaptor;
 
     private SeedService service;
 
@@ -246,6 +250,45 @@ class SeedServiceTest
         assertTrue(report.completed());
         verify(citizenDAO).persistAll(citizensCaptor.capture());
         assertTrue(citizensCaptor.getValue().stream().anyMatch(citizen -> citizen.getHousing() == null));
+    }
+
+    @Test
+    @DisplayName("uses existing housings and excludes their locations from organizations")
+    void seedFakeDataUsesExistingHousings()
+    {
+        Location housingLocation = location(100L, "way", "Apartment");
+        Location organizationLocation = location(101L, "node", "Hospital");
+        housingLocation.setId(100L);
+        organizationLocation.setId(101L);
+        Housing existing = new Housing();
+        existing.setId(200L);
+        existing.setLocation(housingLocation);
+        existing.setHousingType("apartment");
+        existing.setCapacity(2);
+
+        when(locationDAO.findAll()).thenReturn(List.of(housingLocation, organizationLocation));
+        when(housingDAO.findAll()).thenReturn(List.of(existing));
+        when(housingDAO.countAliveResidents(List.of(200L))).thenReturn(Map.of(200L, 1));
+
+        SeedReport report = service.seedFakeData(10, 42);
+
+        assertTrue(report.completed());
+        verify(housingDAO, never()).persistAll(anyList());
+        verify(citizenDAO).persistAll(citizensCaptor.capture());
+        long assigned = citizensCaptor.getValue().stream()
+                .filter(citizen -> citizen.getHousing() != null)
+                .count();
+        assertTrue(assigned <= 2);
+        verify(institutionDAO).persistAll(institutionsCaptor.capture());
+        verify(companyDAO).persistAll(companiesCaptor.capture());
+        assertTrue(institutionsCaptor.getValue().stream()
+                .allMatch(institution -> institution.getLocation() == null
+                        || (institution.getLocation().getId() != null
+                        && institution.getLocation().getId().equals(organizationLocation.getId()))));
+        assertTrue(companiesCaptor.getValue().stream()
+                .allMatch(company -> company.getLocation() == null
+                        || (company.getLocation().getId() != null
+                        && company.getLocation().getId().equals(organizationLocation.getId()))));
     }
 
     @Test

@@ -146,20 +146,40 @@ public class SeedService
         }
         familyDAO.persistAll(families);
 
-        int housingCount = Math.max(1, (citizens + 2) / 3);
-        List<Housing> housings = new ArrayList<>(housingCount);
-        HousingGenerator housingGenerator = new HousingGenerator(random);
-        for (int i = 0; i < housingCount; i++)
+        List<Housing> existingHousings = housingDAO.findAll();
+        List<Housing> housings;
+        if (existingHousings.isEmpty())
         {
-            Housing housing = housingGenerator.generate();
-            housing.setLocation(pick(locations));
-            housings.add(housing);
+            int housingCount = Math.max(1, (citizens + 2) / 3);
+            housings = new ArrayList<>(housingCount);
+            HousingGenerator housingGenerator = new HousingGenerator(random);
+            for (int i = 0; i < housingCount; i++)
+            {
+                Housing housing = housingGenerator.generate();
+                housing.setLocation(pick(locations));
+                housings.add(housing);
+            }
+            housingDAO.persistAll(housings);
+        } else
+        {
+            housings = new ArrayList<>(existingHousings);
         }
-        housingDAO.persistAll(housings);
 
         List<Citizen> generatedCitizens = new ArrayList<>(citizens);
         CitizenGenerator citizenGenerator = new CitizenGenerator(random);
         Map<Housing, Integer> occupancy = new HashMap<>();
+        Map<Long, Integer> existingResidents = housingDAO.countAliveResidents(
+                housings.stream().map(Housing::getId).filter(java.util.Objects::nonNull).toList());
+        if (existingResidents != null)
+        {
+            for (Housing housing : housings)
+            {
+                if (housing.getId() != null)
+                {
+                    occupancy.put(housing, existingResidents.getOrDefault(housing.getId(), 0));
+                }
+            }
+        }
         for (int i = 0; i < citizens; i++)
         {
             Citizen citizen = citizenGenerator.generate();
@@ -177,13 +197,23 @@ public class SeedService
         }
         citizenDAO.persistAll(generatedCitizens);
 
+        Set<Long> housingLocationIds = housings.stream()
+                .map(Housing::getLocation)
+                .filter(java.util.Objects::nonNull)
+                .map(Location::getId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        List<Location> organizationLocations = locations.stream()
+                .filter(location -> location.getId() == null || !housingLocationIds.contains(location.getId()))
+                .toList();
+
         int organizationCount = Math.max(1, (citizens + 9) / 10);
         List<Institution> institutions = new ArrayList<>(organizationCount);
         InstitutionGenerator institutionGenerator = new InstitutionGenerator(random);
         for (int i = 0; i < organizationCount; i++)
         {
             Institution institution = institutionGenerator.generate();
-            institution.setLocation(pick(locations));
+            institution.setLocation(organizationLocations.isEmpty() ? null : pick(organizationLocations));
             institutions.add(institution);
         }
         institutionDAO.persistAll(institutions);
@@ -193,7 +223,7 @@ public class SeedService
         for (int i = 0; i < organizationCount; i++)
         {
             Company company = companyGenerator.generate();
-            company.setLocation(pick(locations));
+            company.setLocation(organizationLocations.isEmpty() ? null : pick(organizationLocations));
             companies.add(company);
         }
         companyDAO.persistAll(companies);
