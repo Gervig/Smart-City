@@ -1,0 +1,43 @@
+{
+  "totals": {
+    "processed": 3,
+    "updated": 2,
+    "skippedWithError": 1,
+    "cappedToResidents": 0
+  },
+  "lastProcessedId": 337,
+  "hasMore": true,
+  "entries": [
+    {
+      "housingId": 335,
+      "locationName": "Apartments way/25616424",
+      "oldCapacity": 1,
+      "newCapacity": 43,
+      "baselineCapacity": 44,
+      "confidence": "unknown",
+      "reasoning": "",
+      "error": null
+    },
+    {
+      "housingId": 336,
+      "locationName": "Apartments way/25616426",
+      "oldCapacity": 1,
+      "newCapacity": 22,
+      "baselineCapacity": 44,
+      "confidence": "low",
+      "reasoning": "For buildings with known levels but unknown footprint and flats, used median footprint of 317 m² and typical capacity of 31 residents for median levels of 5. Capacity calculated as (31 * 5) / 7 = 22 (one division at the end).",
+      "error": null
+    },
+    {
+      "housingId": 337,
+      "locationName": "Apartments way/26252400",
+      "oldCapacity": 1,
+      "newCapacity": null,
+      "baselineCapacity": 32,
+      "confidence": "unknown",
+      "reasoning": "",
+      "error": "model answer could not be read: expected '\"' at position 1"
+    }
+  ],
+  "error": null
+}

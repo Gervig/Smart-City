@@ -5,6 +5,7 @@ import app.exceptions.ApiException;
 import app.exceptions.NotAuthorizedException;
 import app.exceptions.NotFoundException;
 import app.exceptions.ValidationException;
+import app.external.llm.LlmException;
 import app.mongo.MongoStore;
 import app.mongo.MongoUserStore;
 import app.neo4j.Neo4jStore;
@@ -124,6 +125,9 @@ public class Main
                 .exception(NotFoundException.class, (e, ctx) -> ctx.status(404).json(Map.of("error", e.getMessage())))
                 .exception(IllegalArgumentException.class, (e, ctx) -> ctx.status(400).json(Map.of("error", e.getMessage())))
                 .exception(PersistenceException.class, (e, ctx) -> ctx.status(409).json(Map.of("error", "Operation violates a database constraint")))
+                .exception(LlmException.class, (e, ctx) -> ctx.status(502).json(Map.of(
+                        "error", "External LLM service unavailable or timed out",
+                        "status", 502)))
                 // MongoDB or Neo4j cannot be reached: a clear 503 instead of a 500
                 .exception(MongoTimeoutException.class, (e, ctx) -> unavailable(ctx))
                 .exception(MongoSocketException.class, (e, ctx) -> unavailable(ctx))

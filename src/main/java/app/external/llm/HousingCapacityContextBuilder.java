@@ -1,59 +1,53 @@
 package app.external.llm;
 
-import app.entities.Housing;
-import app.entities.Location;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
-import java.util.Locale;
-
-/**
- * Turns one Housing (and its Location) into the plain-text "context" the LLM API expects.
- * Field names match docs/llm/HOUSING_DATA_CONTEXT.md. Missing values are written as "unknown"
- * on purpose, so the model sees that the data is missing instead of guessing it was zero.
- */
 public final class HousingCapacityContextBuilder {
-    private static final String UNKNOWN = "unknown";
-
     private HousingCapacityContextBuilder() {
     }
 
-    public static String build(Housing housing) {
-        if (housing == null) {
-            throw new IllegalArgumentException("housing is required");
-        }
-        Location location = housing.getLocation();
-        StringBuilder context = new StringBuilder();
-        context.append("Housing record from Smart City / World Sim\n");
-        line(context, "housingType", housing.getHousingType());
-        line(context, "numberOfLevels", housing.getNumberOfLevels());
-        line(context, "numberOfFlats", housing.getNumberOfFlats());
-        line(context, "heightMeters", housing.getHeight());
-        if (location == null) {
-            line(context, "location", null);
-        } else {
-            line(context, "location.name", location.getName());
-            line(context, "location.streetAddress", location.getStreetAddress());
-            line(context, "location.latitude", location.getLatitude());
-            line(context, "location.longitude", location.getLongitude());
-            line(context, "location.osmType", location.getOsmType());
-            line(context, "location.osmId", location.getOsmId());
-        }
-        return context.toString();
+    public static Map<String, Object> build(List<HousingCapacityClient.HousingInput> buildings) {
+        return build(buildings, true);
     }
 
-    private static void line(StringBuilder context, String key, Object value) {
-        context.append(key).append(": ").append(format(value)).append('\n');
+    public static Map<String, Object> build(List<HousingCapacityClient.HousingInput> buildings, boolean useRag) {
+        if (buildings == null || buildings.isEmpty() || buildings.size() > 50) {
+            throw new IllegalArgumentException("buildings must contain from 1 to 50 entries");
+        }
+
+        Map<String, Object> request = new LinkedHashMap<>();
+        request.put("requestType", "HOUSING_CAPACITY");
+        request.put("useRag", useRag);
+        request.put("buildings", buildings.stream().map(HousingCapacityContextBuilder::building).toList());
+        return request;
     }
 
-    private static String format(Object value) {
-        if (value == null) {
-            return UNKNOWN;
+    private static Map<String, Object> building(HousingCapacityClient.HousingInput input) {
+        if (input == null || input.id() == null || input.id().isBlank()) {
+            throw new IllegalArgumentException("building id is required");
         }
-        if (value instanceof String text) {
-            return text.isBlank() ? UNKNOWN : text.trim();
+        Map<String, Object> building = new LinkedHashMap<>();
+        building.put("id", input.id().trim());
+        putInteger(building, "numberOfLevels", input.numberOfLevels(), 1, 60);
+        putInteger(building, "numberOfFlats", input.numberOfFlats(), 1, 500);
+        putDouble(building, "heightMeters", input.heightMeters(), 1.0, 200.0);
+        putDouble(building, "footprintM2", input.footprintM2(), 10.0, 20000.0);
+        return building;
+    }
+
+    private static void putInteger(Map<String, Object> target, String key, Integer value,
+                                   int minimum, int maximum) {
+        if (value != null && value >= minimum && value <= maximum) {
+            target.put(key, value);
         }
-        if (value instanceof Double number) {
-            return String.format(Locale.ROOT, "%s", number);
+    }
+
+    private static void putDouble(Map<String, Object> target, String key, Double value,
+                                  double minimum, double maximum) {
+        if (value != null && Double.isFinite(value) && value >= minimum && value <= maximum) {
+            target.put(key, value);
         }
-        return String.valueOf(value);
     }
 }

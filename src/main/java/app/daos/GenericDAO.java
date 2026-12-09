@@ -2,6 +2,7 @@ package app.daos;
 
 import app.entities.Citizen;
 import app.entities.Family;
+import app.entities.Housing;
 import app.entities.Institution;
 import app.exceptions.NotFoundException;
 import app.security.AuditContext;
@@ -91,6 +92,38 @@ public class GenericDAO<T>
             } catch (RuntimeException exception)
             {
                 // undo the whole batch if any single merge fails
+                if (transaction.isActive())
+                {
+                    transaction.rollback();
+                }
+                throw exception;
+            }
+        }
+    }
+
+    public <E> void persistTogether(List<T> entities, List<E> relatedEntities)
+    {
+        if (entities.isEmpty() && relatedEntities.isEmpty())
+        {
+            return;
+        }
+        try (EntityManager em = emf.createEntityManager())
+        {
+            var transaction = em.getTransaction();
+            begin(em);
+            try
+            {
+                for (T entity : entities)
+                {
+                    em.persist(entity);
+                }
+                for (E entity : relatedEntities)
+                {
+                    em.persist(entity);
+                }
+                transaction.commit();
+            } catch (RuntimeException exception)
+            {
                 if (transaction.isActive())
                 {
                     transaction.rollback();
@@ -424,6 +457,53 @@ public class GenericDAO<T>
         {
             return em.createQuery("SELECT e FROM " + type.getSimpleName() + " e JOIN FETCH e.location", type)
                     .getResultList();
+        }
+    }
+
+    public List<Housing> findApartmentCandidates(long afterId, int limit)
+    {
+        if (limit < 1)
+        {
+            throw new IllegalArgumentException("limit must be positive");
+        }
+        try (EntityManager em = emf.createEntityManager())
+        {
+            return em.createQuery(
+                            "SELECT h FROM Housing h JOIN FETCH h.location l "
+                                    + "WHERE h.housingType = :housingType "
+                                    + "AND l.osmId IS NOT NULL AND l.osmType IS NOT NULL "
+                                    + "AND (h.numberOfLevels IS NOT NULL OR h.numberOfFlats IS NOT NULL OR h.height IS NOT NULL) "
+                                    + "AND h.id > :afterId ORDER BY h.id ASC",
+                            Housing.class)
+                    .setParameter("housingType", "apartment")
+                    .setParameter("afterId", afterId)
+                    .setMaxResults(limit)
+                    .getResultList();
+        }
+    }
+
+    public Map<Long, Integer> countAliveResidents(List<Long> housingIds)
+    {
+        if (housingIds == null || housingIds.isEmpty())
+        {
+            return Map.of();
+        }
+        try (EntityManager em = emf.createEntityManager())
+        {
+            List<Object[]> rows = em.createQuery(
+                            "SELECT h.id, COUNT(c.id) FROM Citizen c JOIN c.housing h "
+                                    + "WHERE h.id IN :housingIds AND c.status = :alive "
+                                    + "GROUP BY h.id",
+                            Object[].class)
+                    .setParameter("housingIds", housingIds)
+                    .setParameter("alive", "alive")
+                    .getResultList();
+            Map<Long, Integer> counts = new java.util.HashMap<>();
+            for (Object[] row : rows)
+            {
+                counts.put((Long) row[0], ((Long) row[1]).intValue());
+            }
+            return counts;
         }
     }
 

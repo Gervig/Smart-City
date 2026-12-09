@@ -53,3 +53,4 @@ docs/cloud delpoyment/neo4j.txt
 SQL/users/08_users_neon.sql
 deploy/mvn package.txt
 deploy/neon.env.txt
+deploy/smart-city.env

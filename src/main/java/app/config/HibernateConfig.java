@@ -96,7 +96,7 @@ public class HibernateConfig
         }
     }
 
-    /* TODO: to change maximum pool size add:
+    /* TODO: to change maximum pool size add (if using built-in hibernate):
     props.put("hibernate.connection.pool_size", "10"); // Replaces the default 20
     */
     private static Properties setBaseProperties(Properties props)
@@ -109,6 +109,13 @@ public class HibernateConfig
         props.put("hibernate.format_sql", "true");
         props.put("hibernate.use_sql_comments", "true");
         props.put("hibernate.physical_naming_strategy", "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
+        props.put("hibernate.connection.provider_class", "org.hibernate.hikaricp.internal.HikariCPConnectionProvider");
+        // switches from hibernates built-in pools, to hikari
+        props.put("hibernate.hikari.maximumPoolSize", "20");
+        props.put("hibernate.hikari.minimumIdle", "0");
+        props.put("hibernate.hikari.idleTimeout", "60000");
+        props.put("hibernate.hikari.maxLifetime", "240000");
+        props.put("hibernate.hikari.connectionTimeout", "30000");
         return props;
     }
 

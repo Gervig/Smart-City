@@ -1,21 +1,19 @@
-# Production-style deployment of the Smart City backend on a server (for example a DigitalOcean droplet).
-# Only the application runs here. PostgreSQL, MongoDB and Neo4j are managed cloud services, so there is no
-# database container in this file (self-hosting the databases is not allowed in the assignment).
-#
-#   cp deploy/.env.example deploy/.env      # then fill in the real values; .env is never committed
-#   docker compose -f deploy/docker-compose.prod.yml up -d --build
-
 services:
   app:
     build:
-      context: ../../../../..
+      context: ..
       dockerfile: Dockerfile
     image: smart-city-api
     container_name: smart-city-api
     restart: unless-stopped
     env_file:
       - .env
-    # Bound to localhost: put a reverse proxy with HTTPS (Caddy or nginx) in front of it.
-    # Use "7070:7070" instead only for a quick test without a proxy.
     ports:
-      - "127.0.0.1:7070:7070"
+      - "7077:7070"
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    external: true
+    name: frontend
