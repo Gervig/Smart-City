@@ -203,9 +203,11 @@ public class SeedService
                 .map(Location::getId)
                 .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
-        List<Location> organizationLocations = locations.stream()
+        List<Location> freeLocations = locations.stream()
                 .filter(location -> location.getId() == null || !housingLocationIds.contains(location.getId()))
                 .toList();
+        // Prefer locations without housing, but never leave institutions and companies without one
+        List<Location> organizationLocations = freeLocations.isEmpty() ? locations : freeLocations;
 
         int organizationCount = Math.max(1, (citizens + 9) / 10);
         List<Institution> institutions = new ArrayList<>(organizationCount);
@@ -329,12 +331,12 @@ public class SeedService
     {
         if (element.name() != null && !element.name().isBlank())
         {
-                return truncate(element.name().trim(), 150);
+            return truncate(element.name().trim(), 150);
         }
         String address = streetAddress(element.tags());
         String name = address == null || address.isBlank()
-                    ? "Apartments " + element.osmType() + "/" + element.osmId()
-                    : "Apartments, " + address.trim();
+                ? "Apartments " + element.osmType() + "/" + element.osmId()
+                : "Apartments, " + address.trim();
         return truncate(name, 150);
     }
 
