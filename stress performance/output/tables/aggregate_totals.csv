@@ -1,0 +1,19 @@
+test,scenario,samples,avg,median,p90,p95,p99,min,max,error_pct,throughput,recv_kbs,sent_kbs
+Load test,load-test-10-users,110,13,6,11,50,145,4,347,0.0,12.07729,47.17,5.38
+Load test,load-test-20-users,220,8,4,6,49,51,2,52,0.0,11.53161,45.04,5.14
+Load test,load-test-40-users,440,7,3,5,48,51,2,54,0.0,11.25982,43.97,5.01
+Load test,load-test-60-users,660,7,3,4,49,51,2,61,0.0,11.17186,43.63,4.97
+Load test,load-test-100-users,1100,7,3,4,48,50,2,61,0.0,11.10259,43.36,4.94
+Load test,load-test-150-users,1650,6,3,4,48,50,2,55,0.0,11.06848,43.23,4.93
+Load test,load-test-200-users,2200,6,3,4,48,50,2,56,0.0,11.05133,43.16,4.92
+Load test,load-test-300-users,3300,6,3,4,47,50,2,61,0.0,11.03424,43.09,4.91
+Stress test,Stress Test - 10 Users - max pool 20,229028,5,5,6,7,8,2,62,0.0,1908.56667,8114.82,885.3
+Stress test,Stress Test - 20 Users - max pool 20,279836,8,9,10,11,13,2,59,0.0,2331.86951,9914.36,1081.64
+Stress test,Stress Test - 21 Users - max pool 20,300921,8,9,10,11,13,0,68,3.871,2507.54962,10264.31,1163.13
+Stress test,Stress Test - 22 Users - max pool 20,316908,7,8,11,11,13,0,64,5.009,2640.72395,10686.59,1224.91
+Stress test,Stress Test - 25 Users - max pool 20,311028,9,10,12,12,14,0,200,11.246,2591.81361,9829.84,1150.03
+Stress test,Stress Test - 30 Users - max pool 20,325928,10,11,13,13,16,0,66,8.394,2715.93087,10616.36,1223.15
+Stress test,Stress Test - 40 Users - max pool 20,314159,14,15,17,18,20,0,79,10.389,2617.77352,10019.24,1168.12
+Stress test,Stress Test - 50 Users - max pool 20 - 1,306822,18,19,21,22,24,0,447,8.971,2558.08641,9938.38,1151.3
+Stress test,Stress Test - 50 Users - max pool 20 - 2,321734,17,18,20,21,23,1,371,9.318,2680.93794,10377.72,1206.94
+Spike test,Spike test - 5 baseline - 30 spike - 120 secs,184923,8,5,16,17,19,1,71,3.375,1541.01216,6338.3,714.76

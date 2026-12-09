@@ -7,11 +7,14 @@ import app.controllers.JobController;
 import app.controllers.NearbyPlacesController;
 import app.controllers.SeedController;
 import app.controllers.DatabaseViewsController;
+import app.controllers.HousingCapacityController;
 import app.daos.GenericDAO;
 import app.daos.DatabaseViewsDAO;
 import app.dtos.*;
 import app.entities.*;
 import app.external.overpass.HttpOverpassClient;
+import app.external.llm.HttpHousingCapacityClient;
+import app.external.llm.LlmSettings;
 import app.security.enums.Role;
 import app.services.*;
 import io.javalin.Javalin;
@@ -61,7 +64,7 @@ public class Routes {
         }
 
         HttpOverpassClient overpassClient =
-                new HttpOverpassClient(overpassUrl, Duration.ofSeconds(10));
+                new HttpOverpassClient(overpassUrl, HttpOverpassClient.DEFAULT_TIMEOUT);
 
         NearbyPlacesService nearbyPlacesService =
                 new NearbyPlacesService(locationDAO, overpassClient, Clock.systemUTC());
@@ -79,6 +82,13 @@ public class Routes {
                 overpassClient,
                 new Random()
         );
+
+        LlmSettings llmSettings = LlmSettings.fromConfig();
+        HttpHousingCapacityClient housingCapacityClient = new HttpHousingCapacityClient(
+                llmSettings.apiUrl(), Duration.ofSeconds(llmSettings.timeoutSeconds()));
+        HousingCapacityEnrichmentService housingCapacityEnrichmentService =
+                new HousingCapacityEnrichmentService(
+                        housingDAO, housingCapacityClient, llmSettings.batchSize());
 
         // Database views and stored function
         DatabaseViewsDAO databaseViewsDAO = new DatabaseViewsDAO(emf);
@@ -160,6 +170,15 @@ public class Routes {
                 HandlerType.POST,
                 "/api/admin/seed/enrich",
                 seedController::enrich,
+                Role.ADMIN
+        );
+
+        HousingCapacityController housingCapacityController =
+                new HousingCapacityController(housingCapacityEnrichmentService, llmSettings);
+        app.addHttpHandler(
+                HandlerType.POST,
+                "/api/admin/ai/housing-capacity",
+                housingCapacityController::enrich,
                 Role.ADMIN
         );
     }

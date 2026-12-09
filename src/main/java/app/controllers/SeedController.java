@@ -28,7 +28,7 @@ public class SeedController
                     @OpenApiParam(name = "west", type = Double.class, description = "Western longitude; defaults to 12.55."),
                     @OpenApiParam(name = "north", type = Double.class, description = "Northern latitude; defaults to 55.70."),
                     @OpenApiParam(name = "east", type = Double.class, description = "Eastern longitude; defaults to 12.62."),
-                    @OpenApiParam(name = "amenity", description = "OpenStreetMap amenity to import; defaults to hospital."),
+                    @OpenApiParam(name = "amenity", description = "OpenStreetMap amenity to import; defaults to hospital. \"apartments\" imports residential buildings and creates a Housing for each."),
                     @OpenApiParam(name = "limit", type = Integer.class, description = "Maximum imported matches from 1 to 200; defaults to 20.")
             },
             responses = {

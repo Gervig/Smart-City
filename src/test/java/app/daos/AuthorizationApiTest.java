@@ -96,6 +96,13 @@ class AuthorizationApiTest
     }
 
     @Test
+    @DisplayName("AI housing enrichment also requires a token")
+    void aiHousingWithoutToken()
+    {
+        given().when().post("/api/admin/ai/housing-capacity").then().statusCode(401);
+    }
+
+    @Test
     @DisplayName("Swagger docs are public while the documented API remains protected")
     void documentationIsPublicAndDocumentsProtectedEndpoints() throws Exception
     {
@@ -318,6 +325,27 @@ class AuthorizationApiTest
     void userCannotSeed()
     {
         as("User1", "Password123").when().post("/api/admin/seed/fake").then().statusCode(403);
+    }
+
+    @Test
+    @DisplayName("a normal user cannot call the AI housing endpoint (403)")
+    void userCannotUseAiHousingEndpoint()
+    {
+        as("User1", "Password123").when().post("/api/admin/ai/housing-capacity").then().statusCode(403);
+    }
+
+    @Test
+    @DisplayName("AI housing enrichment is disabled by default")
+    void aiHousingDisabledByDefault()
+    {
+        if (System.getenv("AI_ENABLED") != null
+                && Boolean.parseBoolean(System.getenv("AI_ENABLED")))
+        {
+            return;
+        }
+        as("admin", ADMIN_PASSWORD).when().post("/api/admin/ai/housing-capacity")
+                .then().statusCode(503)
+                .body("error", equalTo("AI enrichment is disabled in this deployment"));
     }
 
     @Test

@@ -1,0 +1,4 @@
+Label,# Samples,Average,Median,90% Line,95% Line,99% Line,Min,Max,Error %,Throughput,Received KB/sec,Sent KB/sec
+POST Login,30,54,55,63,64,64,3,64,"3,333%","3,08674","1,33","0,80"
+Get Citizens,325898,10,11,13,13,16,0,66,"8,395%","2716,76754","10620,50","1223,58"
+TOTAL,325928,10,11,13,13,16,0,66,"8,394%","2715,93087","10616,36","1223,15"

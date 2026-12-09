@@ -1,35 +1,66 @@
 $kind: http-request
-name: "Get company financial summary (200)"
 url: "{{baseUrl}}/company-financial-summary"
 method: GET
 auth:
-  type: noauth
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
 scripts:
-  - type: beforeRequest
-    code: 'pm.request.headers.add({key: "Authorization", value: "Bearer {{adminToken}}"});'
-    language: text/javascript
   - type: afterResponse
-    code: |-
-      pm.test("Status code is 200", function () {
-          pm.response.to.have.status(200);
-      });
-      pm.test("Response is JSON", function () {
-          pm.response.to.be.json;
-      });
-      pm.test("Response is an array", function () {
-          pm.expect(pm.response.json()).to.be.an("array");
-      });
-      pm.test("Response contains expected fields", function () {
-          const response = pm.response.json();
-          if (response.length > 0) {
-              pm.expect(response[0]).to.have.property("company_id");
-              pm.expect(response[0]).to.have.property("company_name");
-              pm.expect(response[0]).to.have.property("active_job_count");
-              pm.expect(response[0]).to.have.property("total_active_salaries");
-          }
-      });
-      pm.test("Response time is below 1500ms", function () {
-          pm.expect(pm.response.responseTime).to.be.below(1500);
-      });
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response is JSON\", function () {\r
+
+      \    pm.response.to.be.json;\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response is an array\", function () {\r
+
+      \    const response = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(response).to.be.an(\"array\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Company records contain expected fields\", function () {\r
+
+      \    const response = pm.response.json();\r
+
+      \r
+
+      \    if (response.length > 0) {\r
+
+      \        pm.expect(response[0]).to.have.property(\"company_id\");\r
+
+      \        pm.expect(response[0]).to.have.property(\"company_name\");\r
+
+      \        pm.expect(response[0]).to.have.property(\"active_job_count\");\r
+
+      \        pm.expect(response[0]).to.have.property(\"total_active_salaries\");\r
+
+      \    }\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response time is below 1500ms\", function () {\r
+
+      \    pm.expect(pm.response.responseTime).to.be.below(1500);\r
+
+      });\r\n"
     language: text/javascript
 order: 3000

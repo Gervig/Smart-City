@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: smart-city-api
+    container_name: smart-city-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "7077:7070"
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    external: true
+    name: frontend

@@ -69,7 +69,7 @@ variables:
     secret: true
     disabled: false
 auth:
-  - id: ba40f5c3-3fb2-4e88-8bc0-1b9001fb7814
+  - id: b3c97407-db0c-4049-a5e5-23a6210199fe
     type: bearer
     name: bearer auth
     credentials:

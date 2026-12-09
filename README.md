@@ -225,9 +225,40 @@ The seed endpoints require an admin JWT. First import named locations from OSM, 
 POST /api/admin/seed/locations
 POST /api/admin/seed/fake?citizens=100&seed=42
 POST /api/admin/seed/enrich
+POST /api/admin/ai/housing-capacity
 ```
 
 The locations endpoint defaults to a central Copenhagen bounding box, `amenity=hospital`, and a result limit of 20 (maximum 200). Fake data accepts 1–1000 citizens and requires at least one imported location. Overpass is a shared public service; keep requests modest and use the endpoint only when needed.
+
+### Local housing-capacity AI
+
+Start Ollama Desktop and make sure it serves the model at `http://localhost:11434`. From the
+`llm-exam-project` repository, run:
+
+```text
+docker compose up
+```
+
+Use `qwen3:4b` in Ollama and leave the AI API on port `8090`. The Smart City service is configured
+with environment variables:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `AI_ENABLED` | `false` | Enables `POST /api/admin/ai/housing-capacity` |
+| `LLM_API_URL` | `http://localhost:8090` | Base URL of the external AI API |
+| `LLM_BATCH_SIZE` | `5` | Buildings per external request, from 1 to 50 |
+| `LLM_TIMEOUT_SECONDS` | `900` | Timeout for each batch request |
+| `LLM_USE_RAG` | `true` | Sends `useRag` with each batch |
+
+Use this order:
+
+1. Import apartment buildings with `POST /api/admin/seed/locations?amenity=apartments&limit=50`.
+2. Run AI capacity enrichment with `POST /api/admin/ai/housing-capacity`.
+3. Seed fake data with `POST /api/admin/seed/fake`.
+4. Run the migrator again so MongoDB and Neo4j receive the updated `housing.capacity` values.
+
+The endpoint returns confidence and reasoning for exam/demo purposes, but it does not store those
+fields. The deployed version runs with `AI_ENABLED=false`.
 
 ## Running the tests
 
@@ -250,7 +281,7 @@ mvn test -Dtest=OverpassLiveTest -Doverpass.live=true
 ```
 
 #### Screenshot of JaCoCo report
-![docs/jacoco1.png](docs/jacoco1.png)
+![docs/jacoco1.png](docs/static%20testing%20tools/jacoco1.png)
 
 `app.security.rest` contains controllers and routes and is therefore not covered by unit or integration tests, just like the main routes and controllers. Those are covered by the [API tests in Postman](#api-tests-with-postman).
 
@@ -304,11 +335,11 @@ A finding can be fixed, or set to **Accepted** or **False positive** with a comm
 
 ### SonarQube screenshots
 #### First run
-![docs/sonarqube1.png](docs/sonarqube1.png)
+![docs/sonarqube1.png](docs/static%20testing%20tools/sonarqube1.png)
 #### Example of an issue (GenericDAO mergeAllEntities)
-![docs/sonarqube - mergeallentities1.png](docs/sonarqube%20-%20mergeallentities1.png)
+![docs/sonarqube - mergeallentities1.png](docs/static%20testing%20tools/sonarqube%20-%20mergeallentities1.png)
 ### Latest run
-![docs/sonarqube2.png](docs/sonarqube2.png)
+![docs/sonarqube2.png](docs/static%20testing%20tools/sonarqube2.png)
 
 Code coverage doesn't match the real picture, code for controllers and routes have been excluded for SonarQube coverage to pass quality gate. For real picture of code coverage, see the [Screenshot of JaCoCo report](#screenshot-of-jacoco-report).
 
@@ -319,7 +350,7 @@ Import `postman/SmartCity.postman_collection.json` and the local environment fro
 The `09 Jobs` folder uses an admin token, because only an admin can create jobs and see or set salaries. `00 Auth` gets it with "Login as admin", which uses the environment variable `adminPassword` (default `Admin123!`). It must match `ADMIN_PASSWORD` in your `config.properties`; change one of them if yours differs.
 
 ### Screenshot of Postman collection run
-![docs/postman1.png](docs/postman1.png)
+![docs/postman1.png](docs/api%20testing/postman1.png)
 
 ## Frontend demo
 
@@ -416,7 +447,7 @@ The negative tests assert the validation messages from `src/main/java/app/valida
 - Static analysis and JaCoCo coverage cover the backend only. The frontend is covered by these end-to-end tests.
 
 ### Screenshot of Playwright report
-![docs/playwright1.png](docs/playwright1.png)
+![docs/playwright1.png](docs/end%20to%20end/playwright1.png)
 
 ## API reference
 
@@ -543,6 +574,7 @@ These endpoints read PostgreSQL views and a stored function. The views return al
 | POST | `/api/admin/seed/locations?south=...&west=...&north=...&east=...&amenity=hospital&limit=20` | `ADMIN` | Import named OSM locations; coordinates and query options are optional |
 | POST | `/api/admin/seed/fake?citizens=100&seed=42` | `ADMIN` | Generate deterministic related fake records |
 | POST | `/api/admin/seed/enrich` | `ADMIN` | Fill missing fields from OSM tags |
+| POST | `/api/admin/ai/housing-capacity` | `ADMIN` | Enrich apartment capacity through the external AI API |
 
 The route overview is available at `/api/routes` while the application runs. Exact request fields and error messages follow the DTOs and validators in `src/main/java/app/dtos/` and `src/main/java/app/validators/`.
 
@@ -974,7 +1006,7 @@ java -jar target/app.jar
 In a second terminal:
 
 ```text
-npx newman run postman/SmartCity.postman_collection.json -e postman/SmartCity.local.postman_environment.json
+npx newman run postman/SmartCity.postman_API_collection.json -e postman/SmartCity.local.postman_environment.json
 ```
 
 The collection needs an empty database, so reset it first (see [`docker/README.md`](docker/README.md)) if you ran it before.
