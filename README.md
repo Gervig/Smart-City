@@ -697,114 +697,105 @@ The conceptual model provides a high-level overview of the Smart City domain. It
 ```mermaid 
 
 erDiagram
-    FAMILY {
-        identifier id PK
-        text familyName
-    }
+   FAMILY ||--o{ CITIZEN : family
+   HOUSING o|--o{ CITIZEN : residence
+   LOCATION o|--o{ HOUSING : location
+   LOCATION ||--o{ COMPANY : location
+   LOCATION ||--o{ INSTITUTION : location
 
-    CITIZEN {
-        identifier id PK
-        text firstName
-        text lastName
-        date birthDate
-        date deathDate
-        text status
-        text gender
-        identifier family_id FK
-        identifier housing_id FK "Optional"
-    }
+   CITIZEN ||--o{ JOB : employment
+   COMPANY o|--o{ JOB : employer
+   INSTITUTION o|--o{ JOB : employer
 
-    HOUSING {
-        identifier id PK
-        identifier location_id FK
-        text housingType
-        number capacity
-        number numberOfLevels
-        number numberOfFlats
-        number height
-    }
+   CITIZEN ||--o{ EDUCATION_RECORD : education
+   INSTITUTION ||--o{ EDUCATION_RECORD : institution
 
-    LOCATION {
-        identifier id PK
-        text streetAddress
-        text name
-        number latitude
-        number longitude
-        identifier osmId
-        text osmType
-    }
+   CITIZEN ||--o{ CITIZEN_RELATIONSHIP : person_one
+   CITIZEN ||--o{ CITIZEN_RELATIONSHIP : person_two
 
-    COMPANY {
-        identifier id PK
-        identifier location_id FK
-        text name
-        text cvrNumber
-        text productionUnitNumber
-        text website
-        text phone
-        text email
-        text category
-        text openingHours
-        date foundedDate
-        date dissolvedDate
-        text status
-    }
-
-    INSTITUTION {
-        identifier id PK
-        identifier location_id FK
-        text name
-        text type
-        text website
-        text phone
-        text email
-    }
-
-    JOB {
-        identifier id PK
-        identifier citizen_id FK
-        identifier company_id FK "Optional"
-        identifier institution_id FK "Optional"
-        text title
-        decimal salary
-        date startDate
-        date endDate
-        text status
-    }
-
-    EDUCATION_RECORD {
-        identifier id PK
-        identifier citizen_id FK
-        identifier institution_id FK
-        date startDate
-        date endDate
-    }
-
-    CITIZEN_RELATIONSHIP {
-        identifier id PK
-        identifier citizen_id_1 FK
-        identifier citizen_id_2 FK
-        text relationshipType
-        date startDate
-        date endDate
-    }
-
-    FAMILY ||--o{ CITIZEN : contains
-    HOUSING o|--o{ CITIZEN : accommodates
-    LOCATION ||--o{ HOUSING : contains
-    LOCATION ||--o{ COMPANY : locates
-    LOCATION ||--o{ INSTITUTION : locates
-
-    CITIZEN ||--o{ JOB : has
-    COMPANY o|--o{ JOB : employs
-    INSTITUTION o|--o{ JOB : employs
-
-    CITIZEN ||--o{ EDUCATION_RECORD : has
-    INSTITUTION ||--o{ EDUCATION_RECORD : provides
-
-    CITIZEN ||--o{ CITIZEN_RELATIONSHIP : participant_one
-    CITIZEN ||--o{ CITIZEN_RELATIONSHIP : participant_two
-
+   FAMILY {
+      identifier id PK
+      string family_name
+   }
+   CITIZEN {
+      identifier id PK
+      string first_name
+      string last_name
+      date birth_date
+      date death_date
+      string status
+      string gender
+      identifier family_id FK
+      identifier housing_id FK
+   }
+   HOUSING {
+      identifier id PK
+      identifier location_id FK
+      string housing_type
+      integer capacity
+      integer number_of_levels
+      integer number_of_flats
+      decimal height
+   }
+   LOCATION {
+      identifier id PK
+      string name
+      string street_address
+      decimal latitude
+      decimal longitude
+      integer osm_id
+      string osm_type
+   }
+   COMPANY {
+      identifier id PK
+      identifier location_id FK
+      string name
+      date founded_date
+      date dissolved_date
+      string status
+      string cvr_number
+      string production_unit_number
+      string website
+      string phone
+      string email
+      string category
+      string opening_hours
+   }
+   INSTITUTION {
+      identifier id PK
+      identifier location_id FK
+      string name
+      string type
+      string website
+      string phone
+      string email
+   }
+   JOB {
+      identifier id PK
+      identifier citizen_id FK
+      identifier company_id FK
+      identifier institution_id FK
+      string title
+      decimal salary
+      date start_date
+      date end_date
+      string status
+   }
+   EDUCATION_RECORD {
+      identifier id PK
+      identifier citizen_id FK
+      identifier institution_id FK
+      date start_date
+      date end_date
+   }
+   CITIZEN_RELATIONSHIP {
+      identifier id PK
+      identifier citizen_id_1 FK
+      identifier citizen_id_2 FK
+      string relationship_type
+      date start_date
+      date end_date
+   }
 ```
 
 The logical model expands on the conceptual design by defining the attributes of each entity, identifying primary and foreign keys, and specifying the relationships and cardinalities between entities.
@@ -815,114 +806,119 @@ It is independent of the database management system and focuses on the logical o
 ````mermaid
 
 erDiagram
-    family {
-        BIGINT id PK
-        VARCHAR family_name
-    }
+   FAMILY ||--o{ CITIZEN : fk_citizen_family
+   HOUSING o|--o{ CITIZEN : fk_citizen_housing
+   LOCATION o|--o{ HOUSING : fk_housing_location
+   LOCATION ||--o{ COMPANY : fk_company_location
+   LOCATION ||--o{ INSTITUTION : fk_institution_location
 
-    citizen {
-        BIGINT id PK
-        VARCHAR first_name
-        VARCHAR last_name
-        DATE birth_date
-        DATE death_date
-        VARCHAR status
-        VARCHAR gender
-        BIGINT family_id FK
-        BIGINT housing_id FK
-    }
+   CITIZEN ||--o{ JOB : fk_job_citizen
+   COMPANY o|--o{ JOB : fk_job_company
+   INSTITUTION o|--o{ JOB : fk_job_institution
 
-    housing {
-        BIGINT id PK
-        BIGINT location_id FK
-        VARCHAR housing_type
-        INTEGER capacity
-        INTEGER number_of_levels
-        INTEGER number_of_flats
-        DOUBLE_PRECISION height
-    }
+   CITIZEN ||--o{ EDUCATION_RECORD : fk_education_citizen
+   INSTITUTION ||--o{ EDUCATION_RECORD : fk_education_institution
 
-    location {
-        BIGINT id PK
-        VARCHAR street_address
-        VARCHAR name
-        DOUBLE_PRECISION latitude
-        DOUBLE_PRECISION longitude
-        BIGINT osm_id
-        VARCHAR osm_type
-    }
+   CITIZEN ||--o{ CITIZEN_RELATIONSHIP : fk_relationship_one
+   CITIZEN ||--o{ CITIZEN_RELATIONSHIP : fk_relationship_two
 
-    company {
-        BIGINT id PK
-        BIGINT location_id FK
-        VARCHAR name
-        VARCHAR cvr_number
-        VARCHAR production_unit_number
-        VARCHAR website
-        VARCHAR phone
-        VARCHAR email
-        VARCHAR category
-        VARCHAR opening_hours
-        DATE founded_date
-        DATE dissolved_date
-        VARCHAR status
-    }
+   USERS ||--o{ USER_ROLE : fk_user_role_user
+   ROLES ||--o{ USER_ROLE : fk_user_role_role
 
-    institution {
-        BIGINT id PK
-        BIGINT location_id FK
-        VARCHAR name
-        VARCHAR type
-        VARCHAR website
-        VARCHAR phone
-        VARCHAR email
-    }
-
-    job {
-        BIGINT id PK
-        BIGINT citizen_id FK
-        BIGINT company_id FK
-        BIGINT institution_id FK
-        VARCHAR title
-        NUMERIC salary
-        DATE start_date
-        DATE end_date
-        VARCHAR status
-    }
-
-    education_record {
-        BIGINT id PK
-        BIGINT citizen_id FK
-        BIGINT institution_id FK
-        DATE start_date
-        DATE end_date
-    }
-
-    citizen_relationship {
-        BIGINT id PK
-        BIGINT citizen_id_1 FK
-        BIGINT citizen_id_2 FK
-        VARCHAR relationship_type
-        DATE start_date
-        DATE end_date
-    }
-
-    family ||--o{ citizen : has
-    housing o|--o{ citizen : houses
-    location ||--o{ housing : contains
-    location ||--o{ company : locates
-    location ||--o{ institution : locates
-
-    citizen ||--o{ job : has
-    company o|--o{ job : employs
-    institution o|--o{ job : employs
-
-    citizen ||--o{ education_record : has
-    institution ||--o{ education_record : provides
-
-    citizen ||--o{ citizen_relationship : participant_one
-    citizen ||--o{ citizen_relationship : participant_two
-
+   FAMILY {
+      bigint id PK
+      varchar_150 family_name
+   }
+   CITIZEN {
+      bigint id PK
+      varchar_100 first_name
+      varchar_100 last_name
+      date birth_date
+      date death_date
+      varchar_10 status
+      varchar_50 gender
+      bigint family_id FK
+      bigint housing_id FK
+   }
+   HOUSING {
+      bigint id PK
+      bigint location_id FK
+      varchar_30 housing_type
+      integer capacity
+      integer number_of_levels
+      integer number_of_flats
+      double_precision height
+   }
+   LOCATION {
+      bigint id PK
+      varchar_150 name
+      varchar_255 street_address
+      double_precision latitude
+      double_precision longitude
+      bigint osm_id
+      varchar_255 osm_type
+   }
+   COMPANY {
+      bigint id PK
+      bigint location_id FK
+      varchar_200 name
+      date founded_date
+      date dissolved_date
+      varchar_20 status
+      varchar_255 cvr_number
+      varchar_255 production_unit_number
+      varchar_255 website
+      varchar_255 phone
+      varchar_255 email
+      varchar_255 category
+      varchar_255 opening_hours
+   }
+   INSTITUTION {
+      bigint id PK
+      bigint location_id FK
+      varchar_200 name
+      varchar_30 type
+      varchar_255 website
+      varchar_255 phone
+      varchar_255 email
+   }
+   JOB {
+      bigint id PK
+      bigint citizen_id FK
+      bigint company_id FK
+      bigint institution_id FK
+      varchar_150 title
+      numeric_12_2 salary
+      date start_date
+      date end_date
+      varchar_20 status
+   }
+   EDUCATION_RECORD {
+      bigint id PK
+      bigint citizen_id FK
+      bigint institution_id FK
+      date start_date
+      date end_date
+   }
+   CITIZEN_RELATIONSHIP {
+      bigint id PK
+      bigint citizen_id_1 FK
+      bigint citizen_id_2 FK
+      varchar_20 relationship_type
+      date start_date
+      date end_date
+   }
+   USERS {
+      varchar_255 username PK
+      varchar_255 password
+   }
+   ROLES {
+      varchar_255 name PK
+   }
+   USER_ROLE {
+      varchar_255 user_id PK, FK
+      varchar_255 role_id PK, FK
+   }
 ````
 The physical model translates the logical design into a database structure. It specifies the database tables, columns, SQL data types, primary keys and foreign keys.
 
