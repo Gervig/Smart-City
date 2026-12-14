@@ -32,7 +32,9 @@ public class HibernateConfig
     public static EntityManagerFactory getEntityManagerFactory()
     {
         if (emf == null)
+        {
             emf = createEMF(getTest());
+        }
         return emf;
     }
 
@@ -103,19 +105,24 @@ public class HibernateConfig
     {
         props.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
         props.put("hibernate.connection.driver_class", "org.postgresql.Driver");
-        props.put("hibernate.hbm2ddl.auto", "validate"); // the schema comes from SQL/schema/database_schema.sql; Hibernate only checks it
+        props.put("hibernate.hbm2ddl.auto",
+                  "validate"); // the schema comes from SQL/schema/database_schema.sql; Hibernate only checks it
         props.put("hibernate.current_session_context_class", "thread");
         props.put("hibernate.show_sql", "true");
         props.put("hibernate.format_sql", "true");
         props.put("hibernate.use_sql_comments", "true");
-        props.put("hibernate.physical_naming_strategy", "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
-        props.put("hibernate.connection.provider_class", "org.hibernate.hikaricp.internal.HikariCPConnectionProvider");
-        // switches from hibernates built-in pools, to hikari
-        props.put("hibernate.hikari.maximumPoolSize", "20");
-        props.put("hibernate.hikari.minimumIdle", "0");
-        props.put("hibernate.hikari.idleTimeout", "60000");
-        props.put("hibernate.hikari.maxLifetime", "240000");
-        props.put("hibernate.hikari.connectionTimeout", "30000");
+        props.put("hibernate.physical_naming_strategy",
+                  "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
+        props.put("hibernate.connection.provider_class",
+                  "org.hibernate.engine.jdbc.connections.internal.DriverManagerConnectionProviderImpl");
+        props.put("hibernate.connection.pool_size", "20");
+        //        props.put("hibernate.connection.provider_class", "org.hibernate.hikaricp.internal.HikariCPConnectionProvider");
+//        // switches from hibernates built-in pools, to hikari
+//        props.put("hibernate.hikari.maximumPoolSize", "20");
+//        props.put("hibernate.hikari.minimumIdle", "0");
+//        props.put("hibernate.hikari.idleTimeout", "60000");
+//        props.put("hibernate.hikari.maxLifetime", "240000");
+//        props.put("hibernate.hikari.connectionTimeout", "30000");
         return props;
     }
 
@@ -143,7 +150,7 @@ public class HibernateConfig
     {
         //props.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
         props.put("hibernate.connection.driver_class", "org.testcontainers.jdbc.ContainerDatabaseDriver");
-        props.put("hibernate.connection.url", "jdbc:tc:postgresql:15.3-alpine3.18:///test_db");
+        props.put("hibernate.connection.url", "jdbc:tc:postgresql:15.3-alpine3.18:///test_db?TC_DAEMON=true");
         props.put("hibernate.connection.username", "postgres");
         props.put("hibernate.connection.password", "postgres");
         props.put("hibernate.archive.autodetection", "class");
